@@ -72,7 +72,7 @@
         <b>Finalidad:</b> preparar, formalizar y ejecutar el contrato del evento y gestionar la coordinación de actividades empresariales.
         <b>Legitimación:</b> aplicación de medidas precontractuales y ejecución del contrato (art. 6.1.b RGPD) y cumplimiento de obligaciones legales (art. 6.1.c RGPD).
         <b>Conservación:</b> mientras dure la relación y, después, durante los plazos de prescripción legal.
-        <b>Destinatarios:</b> no se ceden datos a terceros salvo obligación legal. Los datos se almacenan en Google Drive de LA FLAMENCALF, S.L., prestado por Google como encargado del tratamiento.
+        <b>Destinatarios:</b> no se ceden datos a terceros salvo obligación legal. Los datos se almacenan en el servicio en la nube Google Drive que utiliza LA FLAMENCALF, S.L.
         <b>Derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a legal@a4a.es; puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
       </div>
       <label class="check"><input type="checkbox" id="priv"> He leído la información sobre protección de datos y confirmo que los datos aportados son exactos y que estoy facultado/a para facilitarlos.</label>
@@ -262,7 +262,15 @@ function dniValido(v) {
   var n = m[1] ? ({X:'0',Y:'1',Z:'2'}[m[1]] + m[2]) : m[2];
   return 'TRWAGMYFPDXBNJZSQVHLCKE'[parseInt(n, 10) % 23] === m[3];
 }
-function cifValido(v) { return /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/i.test(v.replace(/[\s-]/g, '')); }
+function cifValido(v) {
+  var m = v.toUpperCase().replace(/[\s.-]/g, '').match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/); if (!m) return false;
+  var s = 0; for (var i = 0; i < 7; i++) { var n = Number(m[2].charAt(i)); if (i % 2 === 0) { n *= 2; n = Math.floor(n / 10) + n % 10; } s += n; }
+  var c = (10 - s % 10) % 10, letra = 'JABCDEFGHI'.charAt(c);
+  if ('PQRSNW'.indexOf(m[1]) >= 0) return m[3] === letra;
+  if ('ABEH'.indexOf(m[1]) >= 0) return m[3] === String(c);
+  return m[3] === String(c) || m[3] === letra;
+}
+function nombreValido(v) { v = v.trim(); return v.length >= 3 && /[A-Za-zÀ-ÿ]/.test(v) && !/^(.)\1+$/.test(v.replace(/\s/g, '')); }
 var VALIDA = {
   dni: [dniValido, 'DNI/NIE no válido (revisa números y letra).'],
   cif: [cifValido, 'CIF no válido.'],
@@ -282,6 +290,7 @@ function validar() {
     var v = valor(c.id), msg = '';
     if (c.ob && !v) msg = 'Campo obligatorio.';
     else if (v && c.valida && !VALIDA[c.valida][0](v)) msg = VALIDA[c.valida][1];
+    else if (v && /(_NOMBRE|^CONTRAPARTE_CONTACTO|^COMPONENTES)$/.test(c.id) && !nombreValido(v)) msg = 'Escribe el nombre completo.';
     if (msg) { if (e) e.classList.add('error'); err.textContent = msg; err.classList.remove('oculto'); if (!primero) primero = e; }
   });
   return primero;
@@ -357,8 +366,8 @@ function enviar(respuesta) {
     .then(function (r) {
       if (!r.ok) throw new Error(r.error);
       if (respuesta === 'confirmar') {
-        mostrarEstado('ok', '<b>¡Gracias! Condiciones confirmadas.</b><br><br>Recibirás el contrato en PDF en tu correo para firmarlo con certificado electrónico.<br><br>' +
-          'Ahora puedes adelantar la <b>documentación de prevención (CAE)</b>, obligatoria como máximo 15 días antes del evento:<br><br>' +
+        mostrarEstado('ok', '<b>¡Gracias! Condiciones confirmadas.</b><br><br>Recibirás el contrato en PDF en tu correo. Fírmalo con certificado electrónico en cada hoja (si no tienes certificado, a mano en todas las hojas y escaneado) y devuélvelo a administracion@la-flamenca.es.<br><br>' +
+          'Ahora puedes adelantar la <b>documentación de prevención (CAE)</b>: envíala con una antelación mínima de 15 días; cuanto antes, mejor.<br><br>' +
           '<a href="cae.html?o=' + encodeURIComponent(ID) + '" style="display:inline-block;background:#7a1f2b;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600">Ir a la documentación CAE</a>');
       } else {
         mostrarEstado('info', '<b>Propuesta enviada.</b><br><br>LA FLAMENCA revisará el cambio y te enviará las condiciones actualizadas por correo.');

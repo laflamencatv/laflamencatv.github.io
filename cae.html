@@ -16,21 +16,24 @@
   .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px; margin:16px 0; }
   h2 { margin:0 0 8px; font-size:19px; color:var(--vino); }
   .nota { font:13.5px/1.5 Arial, sans-serif; color:var(--gris); }
-  .doc { border-bottom:1px solid var(--linea); padding:14px 0; font-family:Arial, sans-serif; }
-  .doc:last-child { border-bottom:0; }
+  .doc { border:1px solid var(--linea); border-left:5px solid #d8cbb5; border-radius:8px; padding:12px 14px; margin:10px 0; font-family:Arial, sans-serif; background:#fffdf9; }
+  .doc.ok { border-left-color:#2e8b47; } .doc.mal { border-left-color:var(--rojo); background:#fff6f5; } .doc.cambio { border-left-color:var(--oro); background:#fffaf0; }
   .cab { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
   .nombre { font-weight:600; font-size:15px; }
-  .est { font-size:12px; padding:3px 9px; border-radius:20px; white-space:nowrap; }
-  .Pendiente { background:#fdecea; color:#9b1c14; } .Recibido { background:#e8f4ea; color:#1d6b2c; } .Nota { background:#fff7e0; color:#7a5a00; }
-  .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-  .acciones button, .acciones label.btn { font:600 13px Arial, sans-serif; border-radius:6px; padding:8px 12px; cursor:pointer; border:1px solid var(--vino); background:#fff; color:var(--vino); }
-  .acciones label.btn { background:var(--vino); color:#fff; }
-  input[type=file] { display:none; }
-  textarea { width:100%; min-height:70px; margin-top:8px; padding:8px; border:1px solid #cfc3b0; border-radius:6px; font:14px Arial, sans-serif; }
-  .oculto { display:none; }
-  .aviso { padding:14px; border-radius:8px; font:15px Arial, sans-serif; } .ko { background:#fdecea; border:1px solid #f0aaa5; }
+  .est { font-size:12px; padding:3px 9px; border-radius:20px; white-space:nowrap; background:#eee9e2; color:#5a514b; }
+  .doc.ok .est { background:#e8f4ea; color:#1d6b2c; } .doc.mal .est { background:#fdecea; color:#9b1c14; } .doc.cambio .est { background:#fff3cd; color:#7a5a00; }
+  .acciones { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  label.btn { font:600 13px Arial, sans-serif; border-radius:6px; padding:9px 14px; cursor:pointer; border:1px solid var(--vino); background:var(--vino); color:#fff; }
+  label.chk { font-size:14px; display:flex; gap:6px; align-items:center; cursor:pointer; }
+  input[type=file] { position:absolute; opacity:0; width:1px; height:1px; } input[type=file]:focus-visible + label.btn { outline:3px solid var(--oro); }
+  textarea { width:100%; min-height:60px; margin-top:8px; padding:8px; border:1px solid #cfc3b0; border-radius:6px; font:14px Arial, sans-serif; }
+  details { margin-top:8px; font-size:13.5px; } summary { cursor:pointer; color:var(--vino); }
+  .oculto { display:none !important; }
+  .aviso { padding:14px; border-radius:8px; font:15px Arial, sans-serif; } .ko { background:#fdecea; border:1px solid #f0aaa5; } .bien { background:#e8f4ea; border:1px solid #9ccaa5; } .info { background:#fff7e0; border:1px solid #ecd28f; }
   .barra { height:8px; background:#eee3d2; border-radius:8px; overflow:hidden; margin-top:8px; } .barra div { height:100%; background:var(--vino); }
-  .msg { font-size:12.5px; margin-top:6px; color:var(--gris); }
+  .msg { font-size:13px; margin-top:8px; color:var(--gris); word-break:break-word; }
+  .guardar { position:sticky; bottom:0; background:#fff; border-top:3px solid var(--oro); padding:12px 14px; margin:0 -14px; text-align:center; font-family:Arial, sans-serif; box-shadow:0 -4px 14px rgba(0,0,0,.08); }
+  .guardar button { font:700 16px Arial, sans-serif; background:var(--vino); color:#fff; border:0; border-radius:8px; padding:13px 40px; cursor:pointer; } .guardar button:disabled { opacity:.45; cursor:default; }
   footer { text-align:center; font:12px Arial, sans-serif; color:var(--gris); padding:20px; }
 </style>
 </head>
@@ -42,13 +45,17 @@
   <div id="app" class="oculto">
     <div class="tarjeta">
       <h2 id="titulo"></h2>
-      <p class="nota">Conforme al artículo 24 de la Ley 31/1995 de Prevención de Riesgos Laborales y al Real Decreto 171/2004, necesitamos esta documentación <b>antes del <span id="plazo"></span></b> (15 días antes del evento). <b>Sin la documentación completa no se autorizará el acceso al recinto ni el montaje.</b></p>
-      <p class="nota">Puedes subir cada archivo (PDF o imagen, máximo 15 MB) o escribir una nota si un documento no aplica o necesitas aclarar algo. Puedes volver a esta página cuantas veces quieras con el mismo enlace.</p>
+      <p class="nota">Conforme al artículo 24 de la Ley 31/1995 de Prevención de Riesgos Laborales y al Real Decreto 171/2004, necesitamos esta documentación <b>con una antelación mínima de 15 días; cuanto antes, mejor</b>. <span id="txtPlazo"></span></p>
+      <p class="nota"><b>Sin la documentación obligatoria y la que sea aplicable a su caso no se autorizará el acceso ni el montaje del personal afectado.</b></p>
+      <p class="nota">1) Adjunta los archivos que tengas (PDF, imagen, Word, Excel o ZIP; máximo 15 MB cada uno). 2) Si algo marcado como «solo si aplica» no procede, indícalo y explica por qué. 3) Pulsa <b>Guardar</b>. Puedes guardar a medias y volver con el mismo enlace.</p>
       <div class="barra"><div id="progreso" style="width:0"></div></div>
       <p class="nota" id="txtProgreso"></p>
     </div>
-    <div class="tarjeta" id="lista"></div>
-    <p class="nota">Dudas sobre prevención: <a href="mailto:legal@a4a.es">legal@a4a.es</a>. Los archivos se guardan en el Google Drive de LA FLAMENCALF, S.L. y solo se usan para la coordinación preventiva del evento.</p>
+    <div id="lista"></div>
+    <div id="resultado"></div>
+    <p class="nota"><b>Protección de datos:</b> responsable LA FLAMENCALF, S.L. (CIF B-21792700). Los datos y documentos se usan solo para la coordinación preventiva del evento (obligación legal, art. 6.1.c RGPD), se almacenan en el servicio en la nube Google Drive que utiliza LA FLAMENCALF, S.L. y se conservan durante los plazos legales. No envíes informes médicos. Derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad en <a href="mailto:legal@a4a.es">legal@a4a.es</a>; puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+    <p class="nota">Dudas sobre prevención: <a href="mailto:legal@a4a.es">legal@a4a.es</a>.</p>
+    <div class="guardar"><button type="button" id="btnGuardar" disabled>Guardar</button><div class="msg" id="msgGuardar">No hay cambios por guardar.</div></div>
   </div>
 </main>
 <footer>LA FLAMENCALF, S.L.</footer>
@@ -61,62 +68,107 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
 function api(c) { return fetch(API, {method:'POST', body:JSON.stringify(c)}).then(function (r) { return r.json(); }); }
 function fallo(t) { document.getElementById('cargando').classList.add('oculto'); var e = document.getElementById('error'); e.className = 'tarjeta aviso ko'; e.innerHTML = t; }
 
+var DOCS = [], ARCHIVOS = {}, GUARDANDO = false;
+var GRUPOS = [['O', 'Obligatorios'], ['A', 'Solo si aplica'], ['P', 'Opcionales']];
+
 function cargar() {
-  api({accion:'leerCae', id:ID}).then(function (r) {
+  return api({accion:'leerCae', id:ID}).then(function (r) {
     document.getElementById('cargando').classList.add('oculto');
     if (!r.ok) return fallo(esc(r.error));
     document.getElementById('titulo').textContent = 'Documentación CAE · ' + r.recinto + ' · ' + r.fecha;
-    document.getElementById('plazo').textContent = r.plazo || '—';
-    var l = document.getElementById('lista'); l.innerHTML = '';
-    if (!r.documentos.length) l.innerHTML = '<p class="nota">No se ha pedido documentación CAE para este evento.</p>';
-    var rec = 0;
-    r.documentos.forEach(function (d, i) {
-      if (d.estado === 'Recibido') rec++;
-      var clase = d.estado === 'Recibido' ? 'Recibido' : (d.estado === 'Pendiente' ? 'Pendiente' : 'Nota');
-      var div = document.createElement('div'); div.className = 'doc';
-      div.innerHTML = '<div class="cab"><div class="nombre">' + esc(d.documento) + '</div><span class="est ' + clase + '">' + esc(d.estado) + '</span></div>' +
-        (d.nota ? '<div class="msg">Tu nota: ' + esc(d.nota) + '</div>' : '') +
-        '<div class="acciones"><label class="btn" for="f' + i + '">' + (d.estado === 'Recibido' ? 'Subir otra versión' : 'Subir archivo') + '</label>' +
-        '<input type="file" id="f' + i + '" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.zip">' +
-        '<button type="button" data-n="' + i + '">Escribir una nota</button></div>' +
-        '<div class="oculto" id="cn' + i + '"><textarea id="t' + i + '" placeholder="Por ejemplo: no aplica porque…, o qué necesitas que te aclaremos"></textarea>' +
-        '<div class="acciones"><button type="button" data-e="' + i + '">Enviar nota</button></div></div>' +
-        '<div class="msg" id="m' + i + '"></div>';
-      l.appendChild(div);
-      div.querySelector('#f' + i).onchange = function () { subir(d.documento, this.files[0], i); };
-      div.querySelector('[data-n]').onclick = function () { document.getElementById('cn' + i).classList.toggle('oculto'); };
-      div.querySelector('[data-e]').onclick = function () { nota(d.documento, i); };
-    });
-    var pct = r.documentos.length ? Math.round(rec * 100 / r.documentos.length) : 100;
-    document.getElementById('progreso').style.width = pct + '%';
-    document.getElementById('txtProgreso').textContent = rec + ' de ' + r.documentos.length + ' documentos recibidos.';
+    document.getElementById('txtPlazo').innerHTML = r.urgente ? '<b>Quedan 15 días o menos para el evento: envíala cuanto antes.</b>' : (r.plazo ? 'Fecha límite: <b>' + esc(r.plazo) + '</b>.' : '');
+    DOCS = r.documentos; ARCHIVOS = {}; pintar();
     document.getElementById('app').classList.remove('oculto');
   }).catch(function () { fallo('No se ha podido cargar la página. Inténtalo de nuevo en unos minutos.'); });
 }
 
-function subir(doc, f, i) {
-  var m = document.getElementById('m' + i);
-  if (!f) return;
-  if (f.size > MAX) { m.textContent = 'El archivo supera 15 MB. Redúcelo o divídelo.'; return; }
-  m.textContent = 'Subiendo ' + f.name + '…';
-  var rd = new FileReader();
-  rd.onload = function () {
-    var b64 = String(rd.result).split(',')[1];
-    api({accion:'subirCae', id:ID, documento:doc, nombreArchivo:f.name, mime:f.type || 'application/octet-stream', base64:b64})
-      .then(function (r) { if (!r.ok) throw new Error(r.error); m.textContent = 'Recibido.'; cargar(); })
-      .catch(function (e) { m.textContent = 'Error al subir: ' + e.message; });
-  };
-  rd.readAsDataURL(f);
+function pintar() {
+  var l = document.getElementById('lista'); l.innerHTML = '';
+  if (!DOCS.length) l.innerHTML = '<div class="tarjeta nota">No se ha pedido documentación CAE para este evento.</div>';
+  GRUPOS.forEach(function (g) {
+    var grupo = DOCS.map(function (d, i) { return i; }).filter(function (i) { return DOCS[i].nivel === g[0]; });
+    if (!grupo.length) return;
+    var sec = document.createElement('div'); sec.className = 'tarjeta'; sec.innerHTML = '<h2>' + g[1] + '</h2>'; l.appendChild(sec);
+    grupo.forEach(function (i) {
+      var d = DOCS[i], div = document.createElement('div'); div.id = 'd' + i;
+      var na = d.estado === 'No aplica' || (d.estado === 'Aceptado' && !!d.motivo);
+      div.innerHTML = '<div class="cab"><div class="nombre">' + esc(d.documento) + '</div><span class="est" id="e' + i + '"></span></div>' +
+        (d.estado === 'Rechazado' ? '<div class="msg"><b>Hay que corregirlo:</b> ' + esc(d.motivo) + '</div>' : '') +
+        '<div class="acciones"><span><input type="file" multiple id="f' + i + '" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.zip"><label class="btn" for="f' + i + '">' + (d.hayArchivo ? 'Añadir otra versión' : 'Adjuntar archivo') + '</label></span>' +
+        (d.nivel === 'A' ? '<label class="chk"><input type="checkbox" id="na' + i + '"' + (na ? ' checked' : '') + '> No aplica</label>' : '') + '</div>' +
+        '<div class="msg" id="m' + i + '"></div>' +
+        (d.nivel === 'A' ? '<div id="cm' + i + '"><textarea id="mo' + i + '" placeholder="Explica por qué no aplica (obligatorio)">' + (na ? esc(d.motivo) : '') + '</textarea></div>' : '') +
+        '<details' + (d.comentario ? ' open' : '') + '><summary>Añadir un comentario (opcional)</summary><textarea id="co' + i + '">' + esc(d.comentario) + '</textarea></details>';
+      sec.appendChild(div);
+      div.querySelector('#f' + i).onchange = function () {
+        var ok = [], mal = [];
+        [].forEach.call(this.files, function (f) { (f.size > MAX ? mal : ok).push(f); });
+        ARCHIVOS[i] = ok;
+        if (ok.length && d.nivel === 'A') document.getElementById('na' + i).checked = false;
+        document.getElementById('m' + i).textContent = (ok.length ? 'Preparado para guardar: ' + ok.map(function (f) { return f.name; }).join(', ') : '') +
+          (mal.length ? ' · Superan 15 MB y no se enviarán: ' + mal.map(function (f) { return f.name; }).join(', ') : '');
+        revisar();
+      };
+      if (d.nivel === 'A') div.querySelector('#na' + i).onchange = function () { if (this.checked) { delete ARCHIVOS[i]; document.getElementById('f' + i).value = ''; document.getElementById('m' + i).textContent = ''; } revisar(); };
+      [].forEach.call(div.querySelectorAll('textarea'), function (t) { t.oninput = revisar; });
+    });
+  });
+  revisar();
 }
+function campo(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function marcado(i) { var e = document.getElementById('na' + i); return !!e && e.checked; }
+function respuesta(i) {
+  var d = DOCS[i], na = marcado(i), com = campo('co' + i), mot = campo('mo' + i);
+  var antesNa = d.estado === 'No aplica' || (d.estado === 'Aceptado' && !!d.motivo);
+  if (na === antesNa && (!na || mot === d.motivo) && com === d.comentario) return null;
+  return {documento: d.documento, noAplica: na, motivo: na ? mot : '', comentario: com};
+}
+function revisar() {
+  var cambios = 0, listos = 0, total = 0;
+  DOCS.forEach(function (d, i) {
+    var pend = (ARCHIVOS[i] && ARCHIVOS[i].length) || respuesta(i);
+    if (pend) cambios++;
+    var cm = document.getElementById('cm' + i); if (cm) cm.classList.toggle('oculto', !marcado(i));
+    var hecho = ['Recibido', 'Aceptado', 'No aplica'].indexOf(d.estado) >= 0;
+    document.getElementById('d' + i).className = 'doc' + (pend ? ' cambio' : d.estado === 'Rechazado' ? ' mal' : hecho ? ' ok' : '');
+    document.getElementById('e' + i).textContent = pend ? 'Sin guardar' : d.estado === 'Rechazado' ? 'Rechazado' : d.estado;
+    if (d.nivel !== 'P') { total++; if (hecho) listos++; }
+  });
+  document.getElementById('progreso').style.width = (total ? Math.round(listos * 100 / total) : 100) + '%';
+  document.getElementById('txtProgreso').textContent = 'Guardados: ' + listos + ' de ' + total + ' documentos obligatorios o aplicables.';
+  if (GUARDANDO) return;
+  document.getElementById('btnGuardar').disabled = !cambios;
+  document.getElementById('msgGuardar').textContent = cambios ? 'Tienes cambios sin guardar (' + cambios + ').' : 'No hay cambios por guardar.';
+}
+function leer(f) { return new Promise(function (si, no) { var rd = new FileReader(); rd.onload = function () { si(String(rd.result).split(',')[1]); }; rd.onerror = function () { no(new Error('No se puede leer ' + f.name)); }; rd.readAsDataURL(f); }); }
+function pedir(c) { return api(c).then(function (r) { if (!r.ok) throw new Error(r.error); return r; }); }
+function aviso(clase, html) { var r = document.getElementById('resultado'); r.innerHTML = '<div class="tarjeta aviso ' + clase + '">' + html + '</div>'; r.scrollIntoView({behavior:'smooth', block:'center'}); }
 
-function nota(doc, i) {
-  var t = document.getElementById('t' + i).value.trim(), m = document.getElementById('m' + i);
-  if (!t) { m.textContent = 'Escribe la nota.'; return; }
-  m.textContent = 'Enviando…';
-  api({accion:'notaCae', id:ID, documento:doc, nota:t})
-    .then(function (r) { if (!r.ok) throw new Error(r.error); cargar(); })
-    .catch(function (e) { m.textContent = 'Error: ' + e.message; });
-}
+document.getElementById('btnGuardar').onclick = function () {
+  var resp = [], falta = null;
+  DOCS.forEach(function (d, i) { var r = respuesta(i); if (r) resp.push(r); if (marcado(i) && !campo('mo' + i) && falta === null) falta = i; });
+  if (falta !== null) { aviso('ko', 'Explica por qué no aplica: ' + esc(DOCS[falta].documento)); document.getElementById('mo' + falta).focus(); return; }
+  var cola = []; Object.keys(ARCHIVOS).forEach(function (i) { ARCHIVOS[i].forEach(function (f) { cola.push({i: i, f: f}); }); });
+  var b = this, m = document.getElementById('msgGuardar'), subidos = [], nombres = [], total = cola.length; GUARDANDO = true; b.disabled = true;
+  var p = cola.reduce(function (prev, x, n) {
+    return prev.then(function () {
+      m.textContent = 'Subiendo ' + (n + 1) + ' de ' + total + ': ' + x.f.name + '… No cierres la página.';
+      return leer(x.f).then(function (b64) { return pedir({accion:'subirCae', id:ID, documento:DOCS[x.i].documento, nombreArchivo:x.f.name, mime:x.f.type || 'application/octet-stream', base64:b64}); })
+        .then(function () { subidos.push(x.f.name); if (nombres.indexOf(DOCS[x.i].documento) < 0) nombres.push(DOCS[x.i].documento); ARCHIVOS[x.i] = ARCHIVOS[x.i].filter(function (f) { return f !== x.f; }); });
+    });
+  }, Promise.resolve());
+  p.then(function () {
+    m.textContent = 'Guardando…';
+    return pedir({accion:'guardarCae', id:ID, respuestas:resp, subidos:nombres});
+  }).then(function () {
+    GUARDANDO = false;
+    return cargar().then(function () { aviso('bien', '<b>Guardado correctamente.</b> ' + (total ? total + ' archivo(s) recibido(s). ' : '') + 'Puedes cerrar la página y volver con el mismo enlace cuando quieras.'); });
+  }).catch(function (e) {
+    GUARDANDO = false; revisar();
+    aviso('ko', '<b>No se ha podido guardar todo:</b> ' + esc(e.message) + (subidos.length ? '<br>Sí se han recibido: ' + esc(subidos.join(', ')) : '') + '<br>Vuelve a pulsar «Guardar».');
+  });
+};
+window.addEventListener('beforeunload', function (e) { if (!document.getElementById('btnGuardar').disabled || GUARDANDO) { e.preventDefault(); e.returnValue = ''; } });
 
 if (!ID) fallo('Este enlace no es válido. Usa el enlace que te ha enviado LA FLAMENCA por correo.'); else cargar();
 </script>
