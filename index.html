@@ -111,7 +111,7 @@ function camposPromotor() {
     {id:'SOC_CIF', etiqueta:'CIF', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'cif', ph:'Letra + 8 caracteres'},
     {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad'},
     {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'dni', ph:'8 números y letra, o NIE'},
-    {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', tipo:'select', ops:['Administrador/a único/a','Administrador/a solidario/a','Administrador/a mancomunado/a','Consejero/a delegado/a','Apoderado/a']},
+    {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', tipo:'select', ops:['Administrador único','Administradora única','Administrador solidario','Administradora solidaria','Administradores mancomunados','Consejero delegado','Consejera delegada','Apoderado','Apoderada']},
     {sec:'Datos del autónomo/a', si:'TIPO_PROMOTOR=Autónomo'},
     {id:'AUT_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'TIPO_PROMOTOR=Autónomo'},
     {id:'AUT_DNI', etiqueta:'DNI/NIE', ob:true, si:'TIPO_PROMOTOR=Autónomo', valida:'dni', ph:'8 números y letra, o NIE'},
