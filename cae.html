@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LA FLAMENCA TV · Documentación CAE</title>
+<style>
+  :root { --vino:#7a1f2b; --crema:#f7f1e6; --oro:#c9a45c; --tinta:#2a1d18; --gris:#6b5f57; --linea:#e3d8c6; --rojo:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--crema); color:var(--tinta); font:16px/1.5 Georgia, serif; }
+  header { background:var(--vino); color:#fff; padding:22px 18px; text-align:center; border-bottom:4px solid var(--oro); }
+  header h1 { margin:0; font-size:26px; letter-spacing:3px; }
+  header p { margin:4px 0 0; font:13px Arial, sans-serif; letter-spacing:2px; color:#f1e2c4; }
+  main { max-width:780px; margin:0 auto; padding:18px 14px 60px; }
+  .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px; margin:16px 0; }
+  h2 { margin:0 0 8px; font-size:19px; color:var(--vino); }
+  .nota { font:13.5px/1.5 Arial, sans-serif; color:var(--gris); }
+  .doc { border-bottom:1px solid var(--linea); padding:14px 0; font-family:Arial, sans-serif; }
+  .doc:last-child { border-bottom:0; }
+  .cab { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .nombre { font-weight:600; font-size:15px; }
+  .est { font-size:12px; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+  .Pendiente { background:#fdecea; color:#9b1c14; } .Recibido { background:#e8f4ea; color:#1d6b2c; } .Nota { background:#fff7e0; color:#7a5a00; }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .acciones button, .acciones label.btn { font:600 13px Arial, sans-serif; border-radius:6px; padding:8px 12px; cursor:pointer; border:1px solid var(--vino); background:#fff; color:var(--vino); }
+  .acciones label.btn { background:var(--vino); color:#fff; }
+  input[type=file] { display:none; }
+  textarea { width:100%; min-height:70px; margin-top:8px; padding:8px; border:1px solid #cfc3b0; border-radius:6px; font:14px Arial, sans-serif; }
+  .oculto { display:none; }
+  .aviso { padding:14px; border-radius:8px; font:15px Arial, sans-serif; } .ko { background:#fdecea; border:1px solid #f0aaa5; }
+  .barra { height:8px; background:#eee3d2; border-radius:8px; overflow:hidden; margin-top:8px; } .barra div { height:100%; background:var(--vino); }
+  .msg { font-size:12.5px; margin-top:6px; color:var(--gris); }
+  footer { text-align:center; font:12px Arial, sans-serif; color:var(--gris); padding:20px; }
+</style>
+</head>
+<body>
+<header><h1>LA FLAMENCA TV</h1><p>COORDINACIÓN DE ACTIVIDADES EMPRESARIALES · CAE</p></header>
+<main>
+  <div id="cargando" class="tarjeta nota">Cargando la documentación…</div>
+  <div id="error" class="oculto"></div>
+  <div id="app" class="oculto">
+    <div class="tarjeta">
+      <h2 id="titulo"></h2>
+      <p class="nota">Conforme al artículo 24 de la Ley 31/1995 de Prevención de Riesgos Laborales y al Real Decreto 171/2004, necesitamos esta documentación <b>antes del <span id="plazo"></span></b> (15 días antes del evento). <b>Sin la documentación completa no se autorizará el acceso al recinto ni el montaje.</b></p>
+      <p class="nota">Puedes subir cada archivo (PDF o imagen, máximo 15 MB) o escribir una nota si un documento no aplica o necesitas aclarar algo. Puedes volver a esta página cuantas veces quieras con el mismo enlace.</p>
+      <div class="barra"><div id="progreso" style="width:0"></div></div>
+      <p class="nota" id="txtProgreso"></p>
+    </div>
+    <div class="tarjeta" id="lista"></div>
+    <p class="nota">Dudas sobre prevención: <a href="mailto:legal@a4a.es">legal@a4a.es</a>. Los archivos se guardan en el Google Drive de LA FLAMENCALF, S.L. y solo se usan para la coordinación preventiva del evento.</p>
+  </div>
+</main>
+<footer>LA FLAMENCALF, S.L.</footer>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbyMdkb3g7fHa4bwPekbOzTeOsnzP9cYY1DWvogMwtHeiRt0TpUlOuh57q1acbNxhs-P/exec";   // URL de la aplicación web de Apps Script (…/exec)
+var ID = new URLSearchParams(location.search).get('o');
+var MAX = 15 * 1024 * 1024;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function api(c) { return fetch(API, {method:'POST', body:JSON.stringify(c)}).then(function (r) { return r.json(); }); }
+function fallo(t) { document.getElementById('cargando').classList.add('oculto'); var e = document.getElementById('error'); e.className = 'tarjeta aviso ko'; e.innerHTML = t; }
+
+function cargar() {
+  api({accion:'leerCae', id:ID}).then(function (r) {
+    document.getElementById('cargando').classList.add('oculto');
+    if (!r.ok) return fallo(esc(r.error));
+    document.getElementById('titulo').textContent = 'Documentación CAE · ' + r.recinto + ' · ' + r.fecha;
+    document.getElementById('plazo').textContent = r.plazo || '—';
+    var l = document.getElementById('lista'); l.innerHTML = '';
+    if (!r.documentos.length) l.innerHTML = '<p class="nota">No se ha pedido documentación CAE para este evento.</p>';
+    var rec = 0;
+    r.documentos.forEach(function (d, i) {
+      if (d.estado === 'Recibido') rec++;
+      var clase = d.estado === 'Recibido' ? 'Recibido' : (d.estado === 'Pendiente' ? 'Pendiente' : 'Nota');
+      var div = document.createElement('div'); div.className = 'doc';
+      div.innerHTML = '<div class="cab"><div class="nombre">' + esc(d.documento) + '</div><span class="est ' + clase + '">' + esc(d.estado) + '</span></div>' +
+        (d.nota ? '<div class="msg">Tu nota: ' + esc(d.nota) + '</div>' : '') +
+        '<div class="acciones"><label class="btn" for="f' + i + '">' + (d.estado === 'Recibido' ? 'Subir otra versión' : 'Subir archivo') + '</label>' +
+        '<input type="file" id="f' + i + '" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.zip">' +
+        '<button type="button" data-n="' + i + '">Escribir una nota</button></div>' +
+        '<div class="oculto" id="cn' + i + '"><textarea id="t' + i + '" placeholder="Por ejemplo: no aplica porque…, o qué necesitas que te aclaremos"></textarea>' +
+        '<div class="acciones"><button type="button" data-e="' + i + '">Enviar nota</button></div></div>' +
+        '<div class="msg" id="m' + i + '"></div>';
+      l.appendChild(div);
+      div.querySelector('#f' + i).onchange = function () { subir(d.documento, this.files[0], i); };
+      div.querySelector('[data-n]').onclick = function () { document.getElementById('cn' + i).classList.toggle('oculto'); };
+      div.querySelector('[data-e]').onclick = function () { nota(d.documento, i); };
+    });
+    var pct = r.documentos.length ? Math.round(rec * 100 / r.documentos.length) : 100;
+    document.getElementById('progreso').style.width = pct + '%';
+    document.getElementById('txtProgreso').textContent = rec + ' de ' + r.documentos.length + ' documentos recibidos.';
+    document.getElementById('app').classList.remove('oculto');
+  }).catch(function () { fallo('No se ha podido cargar la página. Inténtalo de nuevo en unos minutos.'); });
+}
+
+function subir(doc, f, i) {
+  var m = document.getElementById('m' + i);
+  if (!f) return;
+  if (f.size > MAX) { m.textContent = 'El archivo supera 15 MB. Redúcelo o divídelo.'; return; }
+  m.textContent = 'Subiendo ' + f.name + '…';
+  var rd = new FileReader();
+  rd.onload = function () {
+    var b64 = String(rd.result).split(',')[1];
+    api({accion:'subirCae', id:ID, documento:doc, nombreArchivo:f.name, mime:f.type || 'application/octet-stream', base64:b64})
+      .then(function (r) { if (!r.ok) throw new Error(r.error); m.textContent = 'Recibido.'; cargar(); })
+      .catch(function (e) { m.textContent = 'Error al subir: ' + e.message; });
+  };
+  rd.readAsDataURL(f);
+}
+
+function nota(doc, i) {
+  var t = document.getElementById('t' + i).value.trim(), m = document.getElementById('m' + i);
+  if (!t) { m.textContent = 'Escribe la nota.'; return; }
+  m.textContent = 'Enviando…';
+  api({accion:'notaCae', id:ID, documento:doc, nota:t})
+    .then(function (r) { if (!r.ok) throw new Error(r.error); cargar(); })
+    .catch(function (e) { m.textContent = 'Error: ' + e.message; });
+}
+
+if (!ID) fallo('Este enlace no es válido. Usa el enlace que te ha enviado LA FLAMENCA por correo.'); else cargar();
+</script>
+</body>
+</html>
