@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LA FLAMENCA TV · Condiciones del evento</title>
+<style>
+  :root { --vino:#7a1f2b; --vino2:#5c1620; --crema:#f7f1e6; --oro:#c9a45c; --tinta:#2a1d18; --gris:#6b5f57; --linea:#e3d8c6; --rojo:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--crema); color:var(--tinta); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  header { background:var(--vino); color:#fff; padding:22px 18px; text-align:center; border-bottom:4px solid var(--oro); }
+  header h1 { margin:0; font-size:26px; letter-spacing:3px; }
+  header p { margin:4px 0 0; font:13px/1.4 Arial, sans-serif; letter-spacing:2px; color:#f1e2c4; }
+  main { max-width:760px; margin:0 auto; padding:18px 14px 60px; }
+  .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px; margin:16px 0; }
+  h2 { margin:0 0 10px; font-size:19px; color:var(--vino); }
+  .nota { font:13px/1.45 Arial, sans-serif; color:var(--gris); }
+  table.resumen { width:100%; border-collapse:collapse; font:14px/1.4 Arial, sans-serif; }
+  table.resumen td { padding:6px 4px; border-bottom:1px solid var(--linea); vertical-align:top; }
+  table.resumen td:first-child { color:var(--gris); width:42%; }
+  label { display:block; font:600 13px Arial, sans-serif; margin:12px 0 4px; }
+  label .ob { color:var(--rojo); }
+  input, select, textarea { width:100%; padding:10px; border:1px solid #cfc3b0; border-radius:6px; font:15px Arial, sans-serif; background:#fffdf9; }
+  textarea { min-height:110px; }
+  .fila { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .fila3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:0 12px; }
+  @media (max-width:560px){ .fila, .fila3 { grid-template-columns:1fr; } }
+  .opciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .opciones label { display:flex; align-items:center; gap:6px; font-weight:400; border:1px solid #cfc3b0; border-radius:6px; padding:9px 12px; margin:0; background:#fffdf9; cursor:pointer; }
+  .opciones input { width:auto; }
+  .error { border-color:var(--rojo) !important; background:#fff4f3; }
+  .msg-error { color:var(--rojo); font:13px Arial, sans-serif; margin-top:4px; }
+  .botones { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+  button { font:600 15px Arial, sans-serif; border:0; border-radius:8px; padding:13px 18px; cursor:pointer; }
+  .b1 { background:var(--vino); color:#fff; } .b1:hover { background:var(--vino2); }
+  .b2 { background:#fff; color:var(--vino); border:2px solid var(--vino); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .aviso { padding:14px; border-radius:8px; font:15px/1.45 Arial, sans-serif; }
+  .ok { background:#e8f4ea; border:1px solid #9ccaa5; } .ko { background:#fdecea; border:1px solid #f0aaa5; } .info { background:#fff7e0; border:1px solid #ecd28f; }
+  .oculto { display:none; }
+  .priv { font:12.5px/1.5 Arial, sans-serif; color:var(--gris); max-height:170px; overflow:auto; border:1px solid var(--linea); padding:10px; border-radius:6px; background:#fcfaf6; }
+  .check { display:flex; gap:8px; align-items:flex-start; font:14px Arial, sans-serif; margin-top:10px; }
+  .check input { width:auto; margin-top:3px; }
+  footer { text-align:center; font:12px Arial, sans-serif; color:var(--gris); padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LA FLAMENCA TV</h1>
+  <p>CONDICIONES DEL EVENTO · CONFIRMACIÓN</p>
+</header>
+<main>
+  <div id="cargando" class="tarjeta nota">Cargando las condiciones…</div>
+  <div id="estado" class="oculto"></div>
+
+  <div id="app" class="oculto">
+    <div class="tarjeta">
+      <h2>1. Condiciones propuestas por LA FLAMENCA</h2>
+      <p class="nota" id="txtVersion"></p>
+      <table class="resumen" id="tablaCond"></table>
+    </div>
+
+    <form id="form" class="tarjeta" novalidate>
+      <h2 id="tituloDatos">2. Tus datos para el contrato</h2>
+      <p class="nota">Rellena los datos tal como deben figurar en el contrato. Los campos con <span style="color:#b3261e">*</span> son obligatorios.</p>
+      <div id="campos"></div>
+
+      <h2 style="margin-top:22px">3. Protección de datos</h2>
+      <div class="priv">
+        <b>Responsable:</b> LA FLAMENCALF, S.L., CIF B-21792700, Calle Ermita Vieja, n.º 73, puerta B, 23500 Jódar (Jaén).
+        <b>Finalidad:</b> preparar, formalizar y ejecutar el contrato del evento y gestionar la coordinación de actividades empresariales.
+        <b>Legitimación:</b> aplicación de medidas precontractuales y ejecución del contrato (art. 6.1.b RGPD) y cumplimiento de obligaciones legales (art. 6.1.c RGPD).
+        <b>Conservación:</b> mientras dure la relación y, después, durante los plazos de prescripción legal.
+        <b>Destinatarios:</b> no se ceden datos a terceros salvo obligación legal. Los datos se almacenan en Google Drive de LA FLAMENCALF, S.L., prestado por Google como encargado del tratamiento.
+        <b>Derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a legal@a4a.es; puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+      </div>
+      <label class="check"><input type="checkbox" id="priv"> He leído la información sobre protección de datos y confirmo que los datos aportados son exactos y que estoy facultado/a para facilitarlos.</label>
+      <div class="msg-error oculto" id="errPriv">Debes marcar esta casilla para continuar.</div>
+
+      <div id="cajaCambio" class="oculto">
+        <label for="propuesta">Describe el cambio que propones <span class="ob">*</span></label>
+        <textarea id="propuesta" placeholder="Indica qué condición quieres cambiar y cómo."></textarea>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="b1" id="btnConfirmar">Confirmo las condiciones y mis datos</button>
+        <button type="button" class="b2" id="btnCambio">No estoy de acuerdo: propongo un cambio</button>
+      </div>
+      <div class="msg-error oculto" id="errGeneral"></div>
+    </form>
+  </div>
+</main>
+<footer>LA FLAMENCALF, S.L. · La marca LA FLAMENCA TV pertenece a LA FLAMENCALF, S.L.</footer>
+
+<script>
+var API = "https://script.google.com/macros/s/AKfycbyMdkb3g7fHa4bwPekbOzTeOsnzP9cYY1DWvogMwtHeiRt0TpUlOuh57q1acbNxhs-P/exec";   // URL de la aplicación web de Apps Script (…/exec)
+
+var ID = new URLSearchParams(location.search).get('o');
+var OFERTA = null, modoCambio = false;
+
+var VIAS = ['Calle','Avenida','Plaza','Paseo','Carretera','Camino','Ronda','Travesía','Polígono','Urbanización','Otro'];
+
+// Formularios por tipo de plantilla (P1 y P2: promotor privado)
+function camposPromotor() {
+  return [
+    {sec:'Tipo de promotor'},
+    {id:'TIPO_PROMOTOR', tipo:'radio', ob:true, ops:['Sociedad','Autónomo'], etiqueta:'¿Contratas como sociedad o como autónomo/a?'},
+    {sec:'Datos de la sociedad', si:'TIPO_PROMOTOR=Sociedad'},
+    {id:'SOC_NOMBRE', etiqueta:'Razón social', ob:true, si:'TIPO_PROMOTOR=Sociedad', ph:'Tal como figura en la escritura'},
+    {id:'SOC_CIF', etiqueta:'CIF', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'cif', ph:'Letra + 8 caracteres'},
+    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad'},
+    {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'dni', ph:'8 números y letra, o NIE'},
+    {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', tipo:'select', ops:['Administrador/a único/a','Administrador/a solidario/a','Administrador/a mancomunado/a','Consejero/a delegado/a','Apoderado/a']},
+    {sec:'Datos del autónomo/a', si:'TIPO_PROMOTOR=Autónomo'},
+    {id:'AUT_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'TIPO_PROMOTOR=Autónomo'},
+    {id:'AUT_DNI', etiqueta:'DNI/NIE', ob:true, si:'TIPO_PROMOTOR=Autónomo', valida:'dni', ph:'8 números y letra, o NIE'},
+    {sec:'Domicilio (social o fiscal)'},
+    {grupo:'DOM'},
+    {sec:'Recinto del evento'},
+    {grupo:'REC'},
+    {id:'AFORO_AUTORIZADO', etiqueta:'Aforo autorizado del recinto (personas)', ob:true, valida:'entero', ph:'Según la licencia'},
+    {sec:'Contacto para notificaciones del contrato'},
+    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true},
+    {id:'CONTRAPARTE_EMAIL', etiqueta:'Correo electrónico', ob:true, valida:'email', ph:'Aquí recibirás el contrato'},
+    {id:'CONTRAPARTE_TELEFONO', etiqueta:'Teléfono', ob:true, valida:'tel', ph:'9 cifras'}
+  ];
+}
+var FORMS = { P1: camposPromotor, P2: camposPromotor };
+
+function grupoDireccion(pref, conPiso) {
+  return [
+    {fila:3, items:[
+      {id:pref+'_VIA_TIPO', etiqueta:'Tipo de vía', tipo:'select', ops:VIAS, ob:true},
+      {id:pref+'_VIA', etiqueta:'Nombre de la vía', ob:true},
+      {id:pref+'_NUM', etiqueta:'Número', ob:true, ph:'N.º o s/n'}]},
+    {fila:3, items:[
+      {id:pref+'_PISO', etiqueta:'Piso, puerta, nave… (opcional)', ob:false},
+      {id:pref+'_CP', etiqueta:'Código postal', ob:true, valida:'cp', ph:'5 cifras'},
+      {id:pref+'_MUNI', etiqueta:'Municipio', ob:true}]},
+    {id:pref+'_PROV', etiqueta:'Provincia', ob:true}
+  ];
+}
+
+function el(t, a, h) { var e = document.createElement(t); if (a) for (var k in a) e.setAttribute(k, a[k]); if (h != null) e.innerHTML = h; return e; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function pintarCampo(c, cont) {
+  var wrap = el('div', {'data-si': c.si || ''});
+  if (c.tipo === 'radio') {
+    wrap.appendChild(el('label', null, esc(c.etiqueta) + (c.ob ? ' <span class="ob">*</span>' : '')));
+    var op = el('div', {'class':'opciones', id:c.id});
+    c.ops.forEach(function (o) { op.appendChild(el('label', null, '<input type="radio" name="' + c.id + '" value="' + esc(o) + '"> ' + esc(o))); });
+    wrap.appendChild(op);
+  } else {
+    wrap.appendChild(el('label', {'for':c.id}, esc(c.etiqueta) + (c.ob ? ' <span class="ob">*</span>' : '')));
+    var inp;
+    if (c.tipo === 'select') {
+      inp = el('select', {id:c.id}); inp.appendChild(el('option', {value:''}, '— Elige —'));
+      c.ops.forEach(function (o) { inp.appendChild(el('option', {value:o}, esc(o))); });
+    } else {
+      inp = el('input', {id:c.id, type: c.valida === 'email' ? 'email' : (c.valida === 'tel' ? 'tel' : 'text'), placeholder: c.ph || '', autocomplete:'off'});
+    }
+    wrap.appendChild(inp);
+  }
+  wrap.appendChild(el('div', {'class':'msg-error oculto', id:'err_' + c.id}));
+  cont.appendChild(wrap);
+}
+
+function pintarFormulario(plantilla) {
+  var cont = document.getElementById('campos'); cont.innerHTML = '';
+  var lista = (FORMS[plantilla] || camposPromotor)();
+  window.CAMPOS = [];
+  lista.forEach(function (c) {
+    if (c.sec) { var h = el('h3', {'data-si': c.si || '', style:'font-size:15px;color:#7a1f2b;margin:20px 0 0;border-bottom:1px solid #e3d8c6;padding-bottom:4px'}, esc(c.sec)); cont.appendChild(h); return; }
+    if (c.grupo) {
+      grupoDireccion(c.grupo).forEach(function (g) {
+        if (g.fila) { var f = el('div', {'class':'fila3'}); g.items.forEach(function (x) { pintarCampo(x, f); CAMPOS.push(x); }); cont.appendChild(f); }
+        else { pintarCampo(g, cont); CAMPOS.push(g); }
+      });
+      return;
+    }
+    pintarCampo(c, cont); CAMPOS.push(c);
+  });
+  cont.addEventListener('change', aplicarCondiciones);
+  aplicarCondiciones();
+}
+
+function valor(id) {
+  var r = document.querySelector('input[name="' + id + '"]:checked');
+  if (r) return r.value;
+  var e = document.getElementById(id);
+  return e && e.value !== undefined && e.tagName !== 'DIV' ? e.value.trim() : '';
+}
+function visible(si) { if (!si) return true; var p = si.split('='); return valor(p[0]) === p[1]; }
+function aplicarCondiciones() {
+  document.querySelectorAll('#campos [data-si]').forEach(function (n) { n.classList.toggle('oculto', !visible(n.getAttribute('data-si'))); });
+}
+
+/* ---------- Validaciones ---------- */
+function dniValido(v) {
+  v = v.toUpperCase().replace(/[\s-]/g, '');
+  var m = v.match(/^([XYZ]?)(\d{7,8})([A-Z])$/); if (!m) return false;
+  var n = m[1] ? ({X:'0',Y:'1',Z:'2'}[m[1]] + m[2]) : m[2];
+  return 'TRWAGMYFPDXBNJZSQVHLCKE'[parseInt(n, 10) % 23] === m[3];
+}
+function cifValido(v) { return /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/i.test(v.replace(/[\s-]/g, '')); }
+var VALIDA = {
+  dni: [dniValido, 'DNI/NIE no válido (revisa números y letra).'],
+  cif: [cifValido, 'CIF no válido.'],
+  email: [function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }, 'Correo no válido.'],
+  cp: [function (v) { return /^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(v); }, 'Código postal de 5 cifras.'],
+  tel: [function (v) { return /^(\+?\d{2,3})?[6789]\d{8}$/.test(v.replace(/[\s.-]/g, '')); }, 'Teléfono no válido.'],
+  entero: [function (v) { return /^\d+$/.test(v.replace(/\./g, '')); }, 'Solo números.']
+};
+
+function validar() {
+  var primero = null;
+  CAMPOS.forEach(function (c) {
+    var e = document.getElementById(c.id), err = document.getElementById('err_' + c.id);
+    if (e) e.classList.remove('error'); err.classList.add('oculto');
+    if (!visible(c.si)) return;
+    var v = valor(c.id), msg = '';
+    if (c.ob && !v) msg = 'Campo obligatorio.';
+    else if (v && c.valida && !VALIDA[c.valida][0](v)) msg = VALIDA[c.valida][1];
+    if (msg) { if (e) e.classList.add('error'); err.textContent = msg; err.classList.remove('oculto'); if (!primero) primero = e; }
+  });
+  return primero;
+}
+
+function direccion(pref) {
+  var piso = valor(pref + '_PISO');
+  return valor(pref + '_VIA_TIPO') + ' ' + valor(pref + '_VIA') + ', n.º ' + valor(pref + '_NUM') + (piso ? ', ' + piso : '') +
+    ', ' + valor(pref + '_CP') + ' ' + valor(pref + '_MUNI') + ' (' + valor(pref + '_PROV') + ')';
+}
+
+// Datos que se envían: los campos tal cual + los compuestos que usa la plantilla
+function recogerDatos() {
+  var d = {};
+  CAMPOS.forEach(function (c) { if (visible(c.si)) d[c.id] = valor(c.id); });
+  var soc = valor('TIPO_PROMOTOR') === 'Sociedad';
+  d.PROMOTOR_TIPO = soc ? 'SOCIEDAD' : 'AUTÓNOMO';
+  d.PROMOTOR_NOMBRE = soc ? valor('SOC_NOMBRE') : valor('AUT_NOMBRE');
+  if (soc) { d.PROMOTOR_CIF = valor('SOC_CIF').toUpperCase().replace(/[\s-]/g, ''); d.REPRESENTANTE_DNI = valor('REPRESENTANTE_DNI').toUpperCase().replace(/[\s-]/g, ''); d.FIRMANTE_PROMOTOR = valor('REPRESENTANTE_NOMBRE'); d.REPRESENTANTE_CARGO = valor('REPRESENTANTE_CARGO').toLowerCase(); }
+  else { d.PROMOTOR_DNI = valor('AUT_DNI').toUpperCase().replace(/[\s-]/g, ''); d.FIRMANTE_PROMOTOR = valor('AUT_NOMBRE'); }
+  d.PROMOTOR_DOMICILIO = direccion('DOM');
+  d.RECINTO_DIRECCION = direccion('REC');
+  d.AFORO_AUTORIZADO = valor('AFORO_AUTORIZADO').replace(/\./g, '');
+  d.CONTRAPARTE_EMAIL = valor('CONTRAPARTE_EMAIL').toLowerCase();
+  return d;
+}
+
+/* ---------- Comunicación con el script ---------- */
+function api(cuerpo) {
+  return fetch(API, {method:'POST', body: JSON.stringify(cuerpo)}).then(function (r) { return r.json(); });
+}
+
+function mostrarEstado(clase, html) {
+  document.getElementById('app').classList.add('oculto');
+  var e = document.getElementById('estado'); e.className = 'tarjeta aviso ' + clase; e.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function enviar(respuesta) {
+  var eg = document.getElementById('errGeneral'); eg.classList.add('oculto');
+  var malo = validar();
+  var priv = document.getElementById('priv').checked;
+  document.getElementById('errPriv').classList.toggle('oculto', priv);
+  if (respuesta === 'cambio' && !document.getElementById('propuesta').value.trim()) {
+    document.getElementById('propuesta').classList.add('error'); malo = malo || document.getElementById('propuesta');
+  }
+  if (malo || !priv) {
+    eg.textContent = 'Revisa los campos marcados en rojo.'; eg.classList.remove('oculto');
+    (malo || document.getElementById('priv')).scrollIntoView({behavior:'smooth', block:'center'});
+    alert('Faltan datos o hay algún dato no válido. Revisa los campos marcados en rojo.');
+    return;
+  }
+  if (respuesta === 'confirmar' && !confirm('¿Confirmas las condiciones y los datos? Con ellos se preparará el contrato.')) return;
+  var bs = document.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
+  api({accion:'responderOferta', id:ID, version:OFERTA.version, respuesta:respuesta, datos:recogerDatos(),
+       propuesta: document.getElementById('propuesta').value.trim(), aceptaPrivacidad:true})
+    .then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      if (respuesta === 'confirmar') {
+        mostrarEstado('ok', '<b>¡Gracias! Condiciones confirmadas.</b><br><br>Recibirás el contrato en PDF en tu correo para firmarlo con certificado electrónico.<br><br>' +
+          'Ahora puedes adelantar la <b>documentación de prevención (CAE)</b>, obligatoria como máximo 15 días antes del evento:<br><br>' +
+          '<a href="cae.html?o=' + encodeURIComponent(ID) + '" style="display:inline-block;background:#7a1f2b;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600">Ir a la documentación CAE</a>');
+      } else {
+        mostrarEstado('info', '<b>Propuesta enviada.</b><br><br>LA FLAMENCA revisará el cambio y te enviará las condiciones actualizadas por correo.');
+      }
+    })
+    .catch(function (e) { eg.textContent = 'No se ha podido enviar: ' + e.message; eg.classList.remove('oculto'); bs.forEach(function (b) { b.disabled = false; }); });
+}
+
+document.getElementById('btnConfirmar').onclick = function () {
+  if (modoCambio) { modoCambio = false; document.getElementById('cajaCambio').classList.add('oculto'); document.getElementById('btnCambio').textContent = 'No estoy de acuerdo: propongo un cambio'; }
+  enviar('confirmar');
+};
+document.getElementById('btnCambio').onclick = function () {
+  if (!modoCambio) { modoCambio = true; document.getElementById('cajaCambio').classList.remove('oculto'); this.textContent = 'Enviar la propuesta de cambio'; document.getElementById('propuesta').focus(); return; }
+  enviar('cambio');
+};
+
+/* ---------- Arranque ---------- */
+if (!ID) {
+  document.getElementById('cargando').classList.add('oculto');
+  mostrarEstado('ko', 'Este enlace no es válido. Usa el enlace que te ha enviado LA FLAMENCA por correo.');
+} else {
+  api({accion:'leerOferta', id:ID}).then(function (r) {
+    document.getElementById('cargando').classList.add('oculto');
+    if (!r.ok) return mostrarEstado('ko', esc(r.error || 'Enlace no válido.'));
+    OFERTA = r;
+    var est = String(r.estado);
+    if (est.indexOf('Enviada') !== 0 && est !== 'Cambio propuesto') {
+      return mostrarEstado('info', 'Estas condiciones ya están confirmadas (estado: ' + esc(est) + ').<br><br>' +
+        '<a href="cae.html?o=' + encodeURIComponent(ID) + '">Ir a la documentación CAE</a>');
+    }
+    if (est === 'Cambio propuesto') document.getElementById('txtVersion').innerHTML = '<b>Has propuesto un cambio.</b> LA FLAMENCA lo está revisando; si te envía condiciones nuevas, te llegará otro aviso. ';
+    document.getElementById('txtVersion').innerHTML += 'Versión ' + esc(r.version) + ' de las condiciones. Revisa cada punto antes de confirmar.';
+    var t = document.getElementById('tablaCond');
+    (r.condiciones._resumen || []).forEach(function (x) { t.appendChild(el('tr', null, '<td>' + esc(x[0]) + '</td><td><b>' + esc(x[1]).replace(/\n/g, '<br>') + '</b></td>')); });
+    pintarFormulario(r.plantilla);
+    var dc = r.contraparteEmail; if (dc && document.getElementById('CONTRAPARTE_EMAIL')) document.getElementById('CONTRAPARTE_EMAIL').value = dc;
+    document.getElementById('app').classList.remove('oculto');
+  }).catch(function (e) {
+    document.getElementById('cargando').classList.add('oculto');
+    mostrarEstado('ko', 'No se han podido cargar las condiciones. Inténtalo de nuevo en unos minutos.');
+  });
+}
+</script>
+</body>
+</html>
