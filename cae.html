@@ -36,9 +36,15 @@
   .guardar button { font:700 16px Arial, sans-serif; background:var(--vino); color:#fff; border:0; border-radius:8px; padding:13px 40px; cursor:pointer; } .guardar button:disabled { opacity:.45; cursor:default; }
   footer { text-align:center; font:12px Arial, sans-serif; color:var(--gris); padding:20px; }
 </style>
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="logo.png">
+<meta name="theme-color" content="#5E0A0C">
 </head>
 <body>
-<header><h1>LA FLAMENCA TV</h1><p>COORDINACIÓN DE ACTIVIDADES EMPRESARIALES · CAE</p></header>
+<header class="hero">
+  <img src="cabecera.jpg" alt="LA FLAMENCA · Vive. Baila. Ronea." width="1200" height="540">
+  <p>COORDINACIÓN DE ACTIVIDADES EMPRESARIALES · CAE</p>
+</header>
 <main>
   <div id="cargando" class="tarjeta nota">Cargando la documentación…</div>
   <div id="error" class="oculto"></div>
@@ -58,7 +64,7 @@
     <div class="guardar"><button type="button" id="btnGuardar" disabled>Guardar</button><div class="msg" id="msgGuardar">No hay cambios por guardar.</div></div>
   </div>
 </main>
-<footer>LA FLAMENCALF, S.L.</footer>
+<footer>LA FLAMENCALF, S.L. · La marca LA FLAMENCA TV pertenece a LA FLAMENCALF, S.L.</footer>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyMdkb3g7fHa4bwPekbOzTeOsnzP9cYY1DWvogMwtHeiRt0TpUlOuh57q1acbNxhs-P/exec";   // URL de la aplicación web de Apps Script (…/exec)
 var ID = new URLSearchParams(location.search).get('o');
