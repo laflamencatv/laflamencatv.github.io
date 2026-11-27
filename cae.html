@@ -53,7 +53,7 @@
       <h2 id="titulo"></h2>
       <p class="nota">Conforme al artículo 24 de la Ley 31/1995 de Prevención de Riesgos Laborales y al Real Decreto 171/2004, necesitamos esta documentación <b>con una antelación mínima de 15 días; cuanto antes, mejor</b>. <span id="txtPlazo"></span></p>
       <p class="nota"><b>Sin la documentación obligatoria y la que sea aplicable a su caso no se autorizará el acceso ni el montaje del personal afectado.</b></p>
-      <p class="nota">1) Adjunta los archivos que tengas (PDF, imagen, Word, Excel o ZIP; máximo 15 MB cada uno). 2) Si algo marcado como «solo si aplica» no procede, indícalo y explica por qué. 3) Pulsa <b>Guardar</b>. Puedes guardar a medias y volver con el mismo enlace.</p>
+      <p class="nota">1) Adjunta los archivos que tengas (PDF, imagen, Word, Excel o ZIP; máximo 15 MB cada uno). 2) Si algo marcado como «solo si aplica» no procede, indícalo y explica por qué. 3) Cada archivo se guarda solo al adjuntarlo. Para guardar comentarios o «No aplica», pulsa <b>Guardar</b>. Puedes guardar a medias y volver con el mismo enlace.</p>
       <div class="barra"><div id="progreso" style="width:0"></div></div>
       <p class="nota" id="txtProgreso"></p>
     </div>
@@ -114,6 +114,7 @@ function pintar() {
         document.getElementById('m' + i).textContent = (ok.length ? 'Preparado para guardar: ' + ok.map(function (f) { return f.name; }).join(', ') : '') +
           (mal.length ? ' · Superan 15 MB y no se enviarán: ' + mal.map(function (f) { return f.name; }).join(', ') : '');
         revisar();
+        if (ok.length) document.getElementById('btnGuardar').onclick();
       };
       if (d.nivel === 'A') div.querySelector('#na' + i).onchange = function () { if (this.checked) { delete ARCHIVOS[i]; document.getElementById('f' + i).value = ''; document.getElementById('m' + i).textContent = ''; } revisar(); };
       [].forEach.call(div.querySelectorAll('textarea'), function (t) { t.oninput = revisar; });
@@ -150,12 +151,13 @@ function leer(f) { return new Promise(function (si, no) { var rd = new FileReade
 function pedir(c) { return api(c).then(function (r) { if (!r.ok) throw new Error(r.error); return r; }); }
 function aviso(clase, html) { var r = document.getElementById('resultado'); r.innerHTML = '<div class="tarjeta aviso ' + clase + '">' + html + '</div>'; r.scrollIntoView({behavior:'smooth', block:'center'}); }
 
+function bloquear(si) { [].forEach.call(document.querySelectorAll('#lista input, #lista textarea'), function (e) { e.disabled = si; }); document.getElementById('lista').style.opacity = si ? .6 : 1; }
 document.getElementById('btnGuardar').onclick = function () {
   var resp = [], falta = null;
   DOCS.forEach(function (d, i) { var r = respuesta(i); if (r) resp.push(r); if (marcado(i) && !campo('mo' + i) && falta === null) falta = i; });
   if (falta !== null) { aviso('ko', 'Explica por qué no aplica: ' + esc(DOCS[falta].documento)); document.getElementById('mo' + falta).focus(); return; }
   var cola = []; Object.keys(ARCHIVOS).forEach(function (i) { ARCHIVOS[i].forEach(function (f) { cola.push({i: i, f: f}); }); });
-  var b = this, m = document.getElementById('msgGuardar'), subidos = [], nombres = [], total = cola.length; GUARDANDO = true; b.disabled = true;
+  var b = document.getElementById('btnGuardar'), m = document.getElementById('msgGuardar'), subidos = [], nombres = [], total = cola.length; GUARDANDO = true; b.disabled = true; bloquear(true);
   var p = cola.reduce(function (prev, x, n) {
     return prev.then(function () {
       m.textContent = 'Subiendo ' + (n + 1) + ' de ' + total + ': ' + x.f.name + '… No cierres la página.';
@@ -168,9 +170,9 @@ document.getElementById('btnGuardar').onclick = function () {
     return pedir({accion:'guardarCae', id:ID, respuestas:resp, subidos:nombres});
   }).then(function () {
     GUARDANDO = false;
-    return cargar().then(function () { aviso('bien', '<b>Guardado correctamente.</b> ' + (total ? total + ' archivo(s) recibido(s). ' : '') + 'Puedes cerrar la página y volver con el mismo enlace cuando quieras.'); });
+    return cargar().then(function () { bloquear(false); aviso('bien', '<b>Guardado correctamente.</b> ' + (total ? total + ' archivo(s) recibido(s). ' : '') + 'Puedes cerrar la página y volver con el mismo enlace cuando quieras.'); });
   }).catch(function (e) {
-    GUARDANDO = false; revisar();
+    GUARDANDO = false; bloquear(false); revisar();
     aviso('ko', '<b>No se ha podido guardar todo:</b> ' + esc(e.message) + (subidos.length ? '<br>Sí se han recibido: ' + esc(subidos.join(', ')) : '') + '<br>Vuelve a pulsar «Guardar».');
   });
 };

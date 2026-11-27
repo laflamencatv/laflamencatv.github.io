@@ -45,6 +45,24 @@
   footer { text-align:center; font:12px Arial, sans-serif; color:var(--gris); padding:20px; }
 </style>
 <link rel="stylesheet" href="estilo.css">
+<style>
+  .opciones.tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+  .opciones.tarjetas label { display:flex; align-items:flex-start; border-radius:10px; padding:14px; }
+  .opciones.tarjetas small { display:block; font-weight:400; opacity:.75; margin-top:2px; }
+  .opciones.tarjetas label:has(input:checked) { border:2px solid #5E0A0C; background:#fbf1ea; }
+  .doble { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px; }
+  .doble.tel { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+  .ayuda { font:12.5px/1.4 Arial,sans-serif; color:#6E544E; margin-top:4px; }
+  input, select { font-size:16px !important; min-width:0; }
+  select.oculto { display:none; }
+  .fila3 > div { min-width:0; }
+  @media (max-width:560px){ .doble { grid-template-columns:minmax(0,1fr); } .doble.tel { grid-template-columns:minmax(150px,1fr) minmax(0,1fr); } }
+  .velo { position:fixed; inset:0; background:rgba(27,7,5,.65); display:flex; align-items:center; justify-content:center; padding:14px; z-index:50; }
+  .velo.oculto { display:none; }
+  .dialogo { background:#FFFDF9; border-radius:12px; border-top:6px solid #5E0A0C; width:100%; max-width:520px; max-height:88vh; max-height:88dvh; display:flex; flex-direction:column; padding:18px; }
+  .dialogo .cuerpo { overflow:auto; -webkit-overflow-scrolling:touch; overflow-wrap:anywhere; }
+  .dialogo .botones button { flex:1 1 180px; }
+</style>
 <link rel="icon" href="logo.png">
 <meta name="theme-color" content="#5E0A0C">
 </head>
@@ -94,6 +112,13 @@
     </form>
   </div>
 </main>
+<div class="velo oculto" id="velo" role="dialog" aria-modal="true" aria-labelledby="dlgTit">
+  <div class="dialogo">
+    <h2 id="dlgTit">Revisa y confirma</h2>
+    <div class="cuerpo"><p class="nota">Con estos datos se preparará el contrato. Comprueba que son correctos.</p><table class="resumen" id="dlgDatos"></table></div>
+    <div class="botones"><button type="button" class="b1" id="dlgSi">Sí, confirmar</button><button type="button" class="b2" id="dlgNo">Volver a revisar</button></div>
+  </div>
+</div>
 <footer>LA FLAMENCALF, S.L. · La marca LA FLAMENCA TV pertenece a LA FLAMENCALF, S.L.</footer>
 
 <script>
@@ -103,6 +128,54 @@ var ID = new URLSearchParams(location.search).get('o');
 var OFERTA = null, modoCambio = false;
 
 var VIAS = ['Calle','Avenida','Plaza','Paseo','Carretera','Camino','Ronda','Travesía','Polígono','Urbanización','Otro'];
+var PROVINCIAS = {'01':'Álava','02':'Albacete','03':'Alicante','04':'Almería','05':'Ávila','06':'Badajoz','07':'Illes Balears','08':'Barcelona','09':'Burgos','10':'Cáceres','11':'Cádiz','12':'Castellón','13':'Ciudad Real','14':'Córdoba','15':'A Coruña','16':'Cuenca','17':'Girona','18':'Granada','19':'Guadalajara','20':'Gipuzkoa','21':'Huelva','22':'Huesca','23':'Jaén','24':'León','25':'Lleida','26':'La Rioja','27':'Lugo','28':'Madrid','29':'Málaga','30':'Murcia','31':'Navarra','32':'Ourense','33':'Asturias','34':'Palencia','35':'Las Palmas','36':'Pontevedra','37':'Salamanca','38':'Santa Cruz de Tenerife','39':'Cantabria','40':'Segovia','41':'Sevilla','42':'Soria','43':'Tarragona','44':'Teruel','45':'Toledo','46':'Valencia','47':'Valladolid','48':'Bizkaia','49':'Zamora','50':'Zaragoza','51':'Ceuta','52':'Melilla'};
+var LISTA_PROV = Object.keys(PROVINCIAS).map(function (k) { return PROVINCIAS[k]; }).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+var DOMINIOS = ['gmail.com','hotmail.com','hotmail.es','outlook.com','outlook.es','yahoo.es','icloud.com','live.com','telefonica.net'];
+var PREFIJOS = [['+34','España'],['+351','Portugal'],['+33','Francia'],['+376','Andorra'],['+39','Italia'],['+44','Reino Unido'],['+49','Alemania'],['+212','Marruecos'],['','Otro (escribe el +…)']];
+var DESCRIPCION = {'Sociedad':'S.L., S.A. u otra sociedad','Autónomo':'Persona física','En nombre propio':'Autónomo/a','Representante':'Persona o empresa que representa al artista'};
+// Códigos postales: fichero público (inigoflores/ds-codigos-postales-ine-es). Se descarga entero: el código escrito no se envía a nadie.
+var URL_CP = 'https://cdn.jsdelivr.net/gh/inigoflores/ds-codigos-postales-ine-es@master/data/codigos_postales_municipios.csv';
+var CPS = null;
+function cargarCP() {
+  if (!CPS) CPS = fetch(URL_CP).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    var m = {};
+    t.split(/\r?\n/).forEach(function (l) {
+      var x = l.match(/^(\d{5}),\d+,"?(.*?)"?$/); if (!x) return;
+      var n = x[2], a = n.match(/^(.*), (El|La|Los|Las|L'|Els|Les|A|O|As|Os|Es|Sa|Ses)$/);
+      if (a) n = a[2] + (a[2] === "L'" ? '' : ' ') + a[1];
+      (m[x[1]] = m[x[1]] || []).push(n);
+    });
+    return m;
+  }).catch(function (e) { CPS = null; throw e; });
+  return CPS;
+}
+function conectarCP(pref) {
+  var cp = document.getElementById(pref + '_CP'), mu = document.getElementById(pref + '_MUNI'), pr = document.getElementById(pref + '_PROV');
+  if (!cp || !mu || !pr) return;
+  var varios = el('select', {'class':'oculto', id:pref + '_VARIOS', 'aria-label':'Municipios de este código postal'});
+  var ayuda = el('div', {'class':'ayuda'}, 'Al escribirlo rellenamos el municipio y la provincia (puedes cambiarlos).');
+  cp.parentNode.insertBefore(ayuda, cp.nextSibling); mu.parentNode.insertBefore(varios, mu.nextSibling);
+  varios.onchange = function () { if (this.value) mu.value = this.value; };
+  var puesto = '';
+  cp.addEventListener('input', function () {
+    var c = cp.value.trim();
+    varios.classList.add('oculto');
+    if (puesto && mu.value === puesto) mu.value = '';
+    puesto = '';
+    if (!/^\d{5}$/.test(c) || !PROVINCIAS[c.slice(0, 2)]) return;
+    pr.value = PROVINCIAS[c.slice(0, 2)];
+    cargarCP().then(function (m) {
+      if (cp.value.trim() !== c) return;
+      var l = m[c] || [];
+      if (l.length === 1) { if (!mu.value) mu.value = puesto = l[0]; else mu.value = puesto = l[0]; return; }
+      if (l.length > 1) {
+        mu.value = '';
+        varios.innerHTML = '<option value="">Hay varios municipios: elige el tuyo…</option>' + l.slice().sort().map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+        varios.classList.remove('oculto');
+      }
+    }).catch(function () {});
+  });
+}
 
 // Formularios por tipo de plantilla (P1 y P2: promotor privado; P3: ente público; A1: artista)
 function camposPromotor() {
@@ -110,21 +183,21 @@ function camposPromotor() {
     {sec:'Tipo de promotor'},
     {id:'TIPO_PROMOTOR', tipo:'radio', ob:true, ops:['Sociedad','Autónomo'], etiqueta:'¿Contratas como sociedad o como autónomo/a?'},
     {sec:'Datos de la sociedad', si:'TIPO_PROMOTOR=Sociedad'},
-    {id:'SOC_NOMBRE', etiqueta:'Razón social', ob:true, si:'TIPO_PROMOTOR=Sociedad', ph:'Tal como figura en la escritura'},
-    {id:'SOC_CIF', etiqueta:'CIF', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'cif', ph:'Letra + 8 caracteres'},
-    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad'},
-    {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'dni', ph:'8 números y letra, o NIE'},
+    {id:'SOC_NOMBRE', etiqueta:'Razón social', ob:true, si:'TIPO_PROMOTOR=Sociedad', ph:'Nombre completo de la empresa (S.L., S.A.…)'},
+    {id:'SOC_CIF', etiqueta:'CIF', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'cif', ph:'Letra y 8 caracteres, sin espacios ni guiones'},
+    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', ph:'Nombre y apellidos completos, como en el documento'},
+    {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', valida:'dni', ph:'DNI: 8 cifras y letra · NIE: letra, 7 cifras y letra'},
     {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, si:'TIPO_PROMOTOR=Sociedad', tipo:'select', ops:['Administrador único','Administradora única','Administrador solidario','Administradora solidaria','Administradores mancomunados','Consejero delegado','Consejera delegada','Apoderado','Apoderada']},
     {sec:'Datos del autónomo/a', si:'TIPO_PROMOTOR=Autónomo'},
-    {id:'AUT_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'TIPO_PROMOTOR=Autónomo'},
-    {id:'AUT_DNI', etiqueta:'DNI/NIE', ob:true, si:'TIPO_PROMOTOR=Autónomo', valida:'dni', ph:'8 números y letra, o NIE'},
+    {id:'AUT_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'TIPO_PROMOTOR=Autónomo', ph:'Nombre y apellidos completos, como en el documento'},
+    {id:'AUT_DNI', etiqueta:'DNI/NIE', ob:true, si:'TIPO_PROMOTOR=Autónomo', valida:'dni', ph:'DNI: 8 cifras y letra · NIE: letra, 7 cifras y letra'},
     {sec:'Domicilio (social o fiscal)'},
     {grupo:'DOM'},
     {sec:'Recinto del evento'},
     {grupo:'REC'},
-    {id:'AFORO_AUTORIZADO', etiqueta:'Aforo autorizado del recinto (personas)', ob:true, valida:'entero', ph:'Según la licencia'},
+    {id:'AFORO_AUTORIZADO', etiqueta:'Aforo autorizado del recinto (personas)', ob:true, valida:'entero', ph:'Número de personas según la licencia'},
     {sec:'Contacto para notificaciones del contrato'},
-    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true},
+    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true, ph:'Nombre y apellidos de la persona de contacto'},
     {id:'CONTRAPARTE_EMAIL', etiqueta:'Correo electrónico', ob:true, valida:'email', ph:'Aquí recibirás el contrato'},
     {id:'CONTRAPARTE_TELEFONO', etiqueta:'Teléfono', ob:true, valida:'tel', ph:'9 cifras'}
   ];
@@ -133,26 +206,26 @@ function camposPromotor() {
 function camposEnte() {
   return [
     {sec:'Datos del ente'},
-    {id:'PROMOTOR_NOMBRE', etiqueta:'Nombre del ente', ob:true, ph:'Ej.: Ayuntamiento de Jerez de la Frontera'},
-    {id:'PROMOTOR_CIF', etiqueta:'NIF del ente', ob:true, valida:'cif', ph:'Ej.: P1102000E'},
-    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true},
+    {id:'PROMOTOR_NOMBRE', etiqueta:'Nombre del ente', ob:true, ph:'Ej.: Ayuntamiento de (municipio)'},
+    {id:'PROMOTOR_CIF', etiqueta:'NIF del ente', ob:true, valida:'cif', ph:'Letra y 8 caracteres, sin espacios ni guiones'},
+    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, ph:'Nombre y apellidos completos, como en el documento'},
     {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, ph:'Ej.: Alcalde-Presidente, Concejala de Cultura'},
     {id:'ACTO_O_NORMA_HABILITANTE', etiqueta:'Norma o acuerdo que le da facultades para firmar', ob:true, ph:'Ej.: el artículo 21.1 de la Ley 7/1985, o el Decreto de delegación n.º …'},
     {sec:'Sede del ente'},
     {grupo:'DOM'},
     {sec:'Expediente de contratación'},
-    {id:'NUM_EXPEDIENTE', etiqueta:'Número de expediente', ob:true},
+    {id:'NUM_EXPEDIENTE', etiqueta:'Número de expediente', ob:true, ph:'Tal como figura en el expediente'},
     {id:'PROCEDIMIENTO_ADJUDICACION', etiqueta:'Procedimiento de adjudicación', ob:true, tipo:'select', ops:['contrato menor (artículo 118 de la Ley 9/2017)','procedimiento negociado sin publicidad (artículo 168 de la Ley 9/2017)','procedimiento abierto simplificado (artículo 159 de la Ley 9/2017)','procedimiento abierto (artículo 156 de la Ley 9/2017)']},
     {id:'ORGANO_CONTRATACION', etiqueta:'Órgano de contratación', ob:true, ph:'Ej.: la Alcaldía-Presidencia, la Junta de Gobierno Local'},
-    {id:'RESOLUCION_ADJUDICACION', etiqueta:'Resolución o acuerdo de adjudicación', ob:true, ph:'Ej.: el Decreto n.º 2027/145, de 3 de marzo'},
-    {id:'APLICACION_PRESUPUESTARIA', etiqueta:'Aplicación presupuestaria', ob:true, ph:'Ej.: 334.226.09'},
+    {id:'RESOLUCION_ADJUDICACION', etiqueta:'Resolución o acuerdo de adjudicación', ob:true, ph:'Tipo de resolución, número y fecha'},
+    {id:'APLICACION_PRESUPUESTARIA', etiqueta:'Aplicación presupuestaria', ob:true, ph:'Códigos de la partida, separados por puntos'},
     {id:'DOCUMENTOS_EXPEDIENTE', etiqueta:'Documentos del expediente que rigen el contrato', ob:true, ph:'Ej.: el pliego de prescripciones técnicas y la resolución de adjudicación'},
-    {id:'CODIGOS_DIR3', etiqueta:'Códigos DIR3 para la factura (oficina contable, órgano gestor y unidad tramitadora)', ob:true, ph:'Ej.: L01110203 / L01110203 / L01110203'},
+    {id:'CODIGOS_DIR3', etiqueta:'Códigos DIR3 para la factura (oficina contable, órgano gestor y unidad tramitadora)', ob:true, ph:'Oficina contable / órgano gestor / unidad tramitadora'},
     {sec:'Recinto del evento'},
     {grupo:'REC'},
-    {id:'AFORO_AUTORIZADO', etiqueta:'Aforo autorizado del recinto (personas)', ob:true, valida:'entero', ph:'Según la licencia o el plan de autoprotección'},
+    {id:'AFORO_AUTORIZADO', etiqueta:'Aforo autorizado del recinto (personas)', ob:true, valida:'entero', ph:'Número de personas según la licencia'},
     {sec:'Contacto para notificaciones del contrato'},
-    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true},
+    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true, ph:'Nombre y apellidos de la persona de contacto'},
     {id:'CONTRAPARTE_EMAIL', etiqueta:'Correo electrónico', ob:true, valida:'email', ph:'Aquí recibirás el contrato'},
     {id:'CONTRAPARTE_TELEFONO', etiqueta:'Teléfono', ob:true, valida:'tel', ph:'9 cifras'}
   ];
@@ -164,38 +237,38 @@ function camposArtista() {
     {sec:'¿Cómo contratas?'},
     {id:'ARTISTA_TIPO', tipo:'radio', ob:true, ops:['En nombre propio','Sociedad','Representante'], etiqueta:'En nombre propio (autónomo/a), a través de tu sociedad o como representante del artista'},
     {sec:'Tus datos', si:'ARTISTA_TIPO=En nombre propio'},
-    {id:'ARTISTA_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'ARTISTA_TIPO=En nombre propio'},
-    {id:'ARTISTA_DNI', etiqueta:'DNI/NIE', ob:true, si:'ARTISTA_TIPO=En nombre propio', valida:'dni', ph:'8 números y letra, o NIE'},
+    {id:'ARTISTA_NOMBRE', etiqueta:'Nombre y apellidos', ob:true, si:'ARTISTA_TIPO=En nombre propio', ph:'Nombre y apellidos completos, como en el documento'},
+    {id:'ARTISTA_DNI', etiqueta:'DNI/NIE', ob:true, si:'ARTISTA_TIPO=En nombre propio', valida:'dni', ph:'DNI: 8 cifras y letra · NIE: letra, 7 cifras y letra'},
     {sec:'Datos de la sociedad', si:'ARTISTA_TIPO=Sociedad'},
     {sec:'Datos del representante (persona o empresa)', si:'ARTISTA_TIPO=Representante'},
     {id:'ARTISTA_PARTE_NOMBRE', etiqueta:'Razón social o nombre del representante', ob:true, si:ns, ph:'Tal como figura en tus facturas'},
-    {id:'ARTISTA_PARTE_CIF', etiqueta:'CIF o NIF', ob:true, si:ns, valida:'nifcif'},
-    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:ns},
-    {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:ns, valida:'dni', ph:'8 números y letra, o NIE'},
+    {id:'ARTISTA_PARTE_CIF', etiqueta:'CIF o NIF', ob:true, si:ns, valida:'nifcif', ph:'NIF o CIF, sin espacios ni guiones'},
+    {id:'REPRESENTANTE_NOMBRE', etiqueta:'Nombre y apellidos de quien firma', ob:true, si:ns, ph:'Nombre y apellidos completos, como en el documento'},
+    {id:'REPRESENTANTE_DNI', etiqueta:'DNI/NIE de quien firma', ob:true, si:ns, valida:'dni', ph:'DNI: 8 cifras y letra · NIE: letra, 7 cifras y letra'},
     {id:'REPRESENTANTE_CARGO', etiqueta:'Cargo de quien firma', ob:true, si:'ARTISTA_TIPO=Sociedad', tipo:'select', ops:['Administrador único','Administradora única','Administrador solidario','Administradora solidaria','Administradores mancomunados','Consejero delegado','Consejera delegada','Apoderado','Apoderada']},
     {sec:'Artista o componentes', si:ns + '|_NUM=VARIOS'},
-    {id:'COMPONENTES', etiqueta:'Nombre y apellidos del artista o de cada componente', ob:true, si:ns + '|_NUM=VARIOS', ph:'Ej.: D. Pedro Sanz Gil y D. Luis Sanz Gil'},
+    {id:'COMPONENTES', etiqueta:'Nombre y apellidos del artista o de cada componente', ob:true, si:ns + '|_NUM=VARIOS', ph:'Nombre y apellidos de cada persona, separados por comas'},
     {sec:'Domicilio (fiscal o social)'},
     {grupo:'DOM'},
     {sec:'Contacto para notificaciones del contrato'},
-    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true},
+    {id:'CONTRAPARTE_CONTACTO', etiqueta:'Persona de contacto', ob:true, ph:'Nombre y apellidos de la persona de contacto'},
     {id:'CONTRAPARTE_EMAIL', etiqueta:'Correo electrónico', ob:true, valida:'email', ph:'Aquí recibirás el contrato'},
     {id:'CONTRAPARTE_TELEFONO', etiqueta:'Teléfono', ob:true, valida:'tel', ph:'9 cifras'}
   ];
 }
 var FORMS = { P1: camposPromotor, P2: camposPromotor, P3: camposEnte, A1: camposArtista };
 
-function grupoDireccion(pref, conPiso) {
+function grupoDireccion(pref) {
   return [
     {fila:3, items:[
       {id:pref+'_VIA_TIPO', etiqueta:'Tipo de vía', tipo:'select', ops:VIAS, ob:true},
-      {id:pref+'_VIA', etiqueta:'Nombre de la vía', ob:true},
-      {id:pref+'_NUM', etiqueta:'Número', ob:true, ph:'N.º o s/n'}]},
+      {id:pref+'_VIA', etiqueta:'Nombre de la vía', ob:true, ph:'Ej.: de los Almendros'},
+      {id:pref+'_NUM', etiqueta:'Número', ob:true, ph:'Ej.: 14 · o s/n'}]},
+    {id:pref+'_PISO', etiqueta:'Piso, puerta, nave… (opcional)', ob:false, ph:'Ej.: 2.º B, nave 3'},
     {fila:3, items:[
-      {id:pref+'_PISO', etiqueta:'Piso, puerta, nave… (opcional)', ob:false},
       {id:pref+'_CP', etiqueta:'Código postal', ob:true, valida:'cp', ph:'5 cifras'},
-      {id:pref+'_MUNI', etiqueta:'Municipio', ob:true}]},
-    {id:pref+'_PROV', etiqueta:'Provincia', ob:true}
+      {id:pref+'_MUNI', etiqueta:'Municipio', ob:true, ph:'Nombre del municipio'},
+      {id:pref+'_PROV', etiqueta:'Provincia', tipo:'select', ops:LISTA_PROV, ob:true}]}
   ];
 }
 
@@ -206,8 +279,8 @@ function pintarCampo(c, cont) {
   var wrap = el('div', {'data-si': c.si || ''});
   if (c.tipo === 'radio') {
     wrap.appendChild(el('label', null, esc(c.etiqueta) + (c.ob ? ' <span class="ob">*</span>' : '')));
-    var op = el('div', {'class':'opciones', id:c.id});
-    c.ops.forEach(function (o) { op.appendChild(el('label', null, '<input type="radio" name="' + c.id + '" value="' + esc(o) + '"> ' + esc(o))); });
+    var op = el('div', {'class':'opciones tarjetas', id:c.id});
+    c.ops.forEach(function (o) { op.appendChild(el('label', null, '<input type="radio" name="' + c.id + '" value="' + esc(o) + '"> <span><b>' + esc(o) + '</b>' + (DESCRIPCION[o] ? '<small>' + DESCRIPCION[o] + '</small>' : '') + '</span>')); });
     wrap.appendChild(op);
   } else {
     wrap.appendChild(el('label', {'for':c.id}, esc(c.etiqueta) + (c.ob ? ' <span class="ob">*</span>' : '')));
@@ -216,9 +289,21 @@ function pintarCampo(c, cont) {
       inp = el('select', {id:c.id}); inp.appendChild(el('option', {value:''}, '— Elige —'));
       c.ops.forEach(function (o) { inp.appendChild(el('option', {value:o}, esc(o))); });
     } else {
-      inp = el('input', {id:c.id, type: c.valida === 'email' ? 'email' : (c.valida === 'tel' ? 'tel' : 'text'), placeholder: c.ph || '', autocomplete:'off'});
+      var at = {id:c.id, type: c.valida === 'tel' ? 'tel' : 'text', placeholder: c.ph || '', autocomplete:'off'};
+      if (c.valida === 'email') { at.inputmode = 'email'; at.autocapitalize = 'off'; at.spellcheck = 'false'; at.placeholder = 'Lo que va antes de la @'; }
+      if (c.valida === 'cp') { at.inputmode = 'numeric'; at.maxlength = '5'; }
+      if (c.valida === 'entero') at.inputmode = 'numeric';
+      if (c.valida === 'tel') at.placeholder = 'Número, solo cifras';
+      inp = el('input', at);
     }
-    wrap.appendChild(inp);
+    if (c.valida === 'email' || c.valida === 'tel') {
+      var esMail = c.valida === 'email', d = el('div', {'class': esMail ? 'doble' : 'doble tel'}), s = el('select', {id:c.id + '_EXTRA', 'aria-label': esMail ? 'Terminación del correo' : 'Prefijo'});
+      if (esMail) { s.innerHTML = '<option value="">Terminación…</option>' + DOMINIOS.map(function (x) { return '<option value="' + x + '">@' + x + '</option>'; }).join('') + '<option value="OTRA">Otra</option>'; d.appendChild(inp); d.appendChild(s); }
+      else { s.innerHTML = PREFIJOS.map(function (x) { return '<option value="' + x[0] + '">' + (x[0] ? x[0] + ' ' : '') + x[1] + '</option>'; }).join(''); d.appendChild(s); d.appendChild(inp); }
+      wrap.appendChild(d);
+      wrap.appendChild(el('div', {'class':'ayuda'}, esMail ? 'Elige la terminación. Si no está en la lista, elige «Otra» y escribe el correo entero. Aquí recibirás el contrato.' : 'Cambia el prefijo si el número no es de España.'));
+      if (esMail) s.onchange = function () { inp.placeholder = this.value === 'OTRA' ? 'Correo completo, con @' : 'Lo que va antes de la @'; };
+    } else wrap.appendChild(inp);
   }
   wrap.appendChild(el('div', {'class':'msg-error oculto', id:'err_' + c.id}));
   cont.appendChild(wrap);
@@ -229,7 +314,7 @@ function pintarFormulario(plantilla) {
   var lista = (FORMS[plantilla] || camposPromotor)();
   window.CAMPOS = [];
   lista.forEach(function (c) {
-    if (c.sec) { var h = el('h3', {'data-si': c.si || '', style:'font-size:15px;color:#7a1f2b;margin:20px 0 0;border-bottom:1px solid #e3d8c6;padding-bottom:4px'}, esc(c.sec)); cont.appendChild(h); return; }
+    if (c.sec) { var h = el('h3', {'data-si': c.si || '', style:'font-size:15px;color:#5E0A0C;margin:20px 0 0;border-bottom:1px solid #e3d8c6;padding-bottom:4px'}, esc(c.sec)); cont.appendChild(h); return; }
     if (c.grupo) {
       grupoDireccion(c.grupo).forEach(function (g) {
         if (g.fila) { var f = el('div', {'class':'fila3'}); g.items.forEach(function (x) { pintarCampo(x, f); CAMPOS.push(x); }); cont.appendChild(f); }
@@ -239,6 +324,7 @@ function pintarFormulario(plantilla) {
     }
     pintarCampo(c, cont); CAMPOS.push(c);
   });
+  ['DOM', 'REC'].forEach(conectarCP);
   cont.addEventListener('change', aplicarCondiciones);
   aplicarCondiciones();
 }
@@ -247,7 +333,11 @@ function valor(id) {
   var r = document.querySelector('input[name="' + id + '"]:checked');
   if (r) return r.value;
   var e = document.getElementById(id);
-  return e && e.value !== undefined && e.tagName !== 'DIV' ? e.value.trim() : '';
+  var v = e && e.value !== undefined && e.tagName !== 'DIV' ? e.value.trim() : '';
+  var x = document.getElementById(id + '_EXTRA');
+  if (v && x && id === 'CONTRAPARTE_EMAIL' && v.indexOf('@') < 0 && x.value && x.value !== 'OTRA') v += '@' + x.value;
+  if (v && x && id === 'CONTRAPARTE_TELEFONO' && v.charAt(0) !== '+' && x.value && x.value !== '+34') v = x.value + ' ' + v;
+  return v;
 }
 // «A=x|B=y»: visible si se cumple alguna. «_NUM» es el número de artistas de la oferta (A1).
 function visible(si) {
@@ -279,7 +369,7 @@ var VALIDA = {
   cif: [cifValido, 'CIF no válido.'],
   email: [function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }, 'Correo no válido.'],
   cp: [function (v) { return /^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(v); }, 'Código postal de 5 cifras.'],
-  tel: [function (v) { return /^(\+?\d{2,3})?[6789]\d{8}$/.test(v.replace(/[\s.-]/g, '')); }, 'Teléfono no válido.'],
+  tel: [function (v) { v = v.replace(/[\s.-]/g, ''); return v.charAt(0) === '+' && v.indexOf('+34') !== 0 ? /^\+\d{8,15}$/.test(v) : /^(\+34|0034|34)?[6789]\d{8}$/.test(v); }, 'Teléfono no válido.'],
   entero: [function (v) { return /^\d+$/.test(v.replace(/\./g, '')); }, 'Solo números.'],
   nifcif: [function (v) { return dniValido(v) || cifValido(v); }, 'NIF o CIF no válido.']
 };
@@ -359,10 +449,25 @@ function enviar(respuesta) {
   if (malo || !priv) {
     eg.textContent = 'Revisa los campos marcados en rojo.'; eg.classList.remove('oculto');
     (malo || document.getElementById('priv')).scrollIntoView({behavior:'smooth', block:'center'});
-    alert('Faltan datos o hay algún dato no válido. Revisa los campos marcados en rojo.');
     return;
   }
-  if (respuesta === 'confirmar' && !confirm('¿Confirmas las condiciones y los datos? Con ellos se preparará el contrato.')) return;
+  if (respuesta === 'confirmar') return pedirConfirmacion();
+  mandar(respuesta);
+}
+
+function pedirConfirmacion() {
+  var t = document.getElementById('dlgDatos'); t.innerHTML = '';
+  CAMPOS.forEach(function (c) { var x = valor(c.id); if (x && visible(c.si)) t.appendChild(el('tr', null, '<td>' + (/^REC_/.test(c.id) ? 'Recinto · ' : '') + esc(c.etiqueta) + '</td><td><b>' + esc(x) + '</b></td>')); });
+  document.getElementById('velo').classList.remove('oculto'); document.body.style.overflow = 'hidden';
+  t.parentNode.scrollTop = 0;
+}
+function cerrarDialogo() { document.getElementById('velo').classList.add('oculto'); document.body.style.overflow = ''; }
+document.getElementById('dlgNo').onclick = cerrarDialogo;
+document.getElementById('dlgSi').onclick = function () { cerrarDialogo(); mandar('confirmar'); };
+
+function mandar(respuesta) {
+  var eg = document.getElementById('errGeneral');
+  eg.textContent = 'Enviando…'; eg.classList.remove('oculto');
   var bs = document.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
   api({accion:'responderOferta', id:ID, version:OFERTA.version, respuesta:respuesta, datos:recogerDatos(),
        propuesta: document.getElementById('propuesta').value.trim(), aceptaPrivacidad:true})
@@ -371,7 +476,7 @@ function enviar(respuesta) {
       if (respuesta === 'confirmar') {
         mostrarEstado('ok', '<b>¡Gracias! Condiciones confirmadas.</b><br><br>Recibirás el contrato en PDF en tu correo. Fírmalo con certificado electrónico en cada hoja (si no tienes certificado, a mano en todas las hojas y escaneado) y devuélvelo a administracion@la-flamenca.es.<br><br>' +
           'Ahora puedes adelantar la <b>documentación de prevención (CAE)</b>: envíala con una antelación mínima de 15 días; cuanto antes, mejor.<br><br>' +
-          '<a href="cae.html?o=' + encodeURIComponent(ID) + '" style="display:inline-block;background:#7a1f2b;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600">Ir a la documentación CAE</a>');
+          '<a href="cae.html?o=' + encodeURIComponent(ID) + '" style="display:inline-block;background:#5E0A0C;color:#fff;padding:14px 26px;border-radius:30px;text-decoration:none;font-weight:600">Ir a la documentación CAE</a>');
       } else {
         mostrarEstado('info', '<b>Propuesta enviada.</b><br><br>LA FLAMENCA revisará el cambio y te enviará las condiciones actualizadas por correo.');
       }
@@ -408,7 +513,7 @@ if (!ID) {
     (r.condiciones._resumen || []).forEach(function (x) { t.appendChild(el('tr', null, '<td>' + esc(x[0]) + '</td><td><b>' + esc(x[1]).replace(/\n/g, '<br>') + '</b></td>')); });
     if (r.plantilla === 'A1') { document.querySelector('header p').textContent = 'CONDICIONES DE TU ACTUACIÓN · CONFIRMACIÓN'; document.title = 'LA FLAMENCA TV · Condiciones de tu actuación'; }
     pintarFormulario(r.plantilla);
-    var dc = r.contraparteEmail; if (dc && document.getElementById('CONTRAPARTE_EMAIL')) document.getElementById('CONTRAPARTE_EMAIL').value = dc;
+    var dc = r.contraparteEmail; if (dc && document.getElementById('CONTRAPARTE_EMAIL')) { document.getElementById('CONTRAPARTE_EMAIL').value = dc; var sx = document.getElementById('CONTRAPARTE_EMAIL_EXTRA'); sx.value = 'OTRA'; sx.onchange(); }
     document.getElementById('app').classList.remove('oculto');
   }).catch(function (e) {
     document.getElementById('cargando').classList.add('oculto');
