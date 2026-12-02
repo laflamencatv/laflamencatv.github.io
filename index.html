@@ -67,6 +67,11 @@
     <form id="form" class="tarjeta" novalidate>
       <h2 id="tituloDatos">2. Tus datos para el contrato</h2>
       <p class="nota">Rellena los datos tal como deben figurar en el contrato. Los campos con <span style="color:#b3261e">*</span> son obligatorios.</p>
+      <div id="bloquePend" class="oculto">
+        <h3 style="font-size:15px;color:#7a1f2b;margin:6px 0 0;border-bottom:1px solid #e3d8c6;padding-bottom:4px">Datos del evento que faltan</h3>
+        <p class="nota">LA FLAMENCA TV no ha podido indicarlos todavía: complétalos tú. Aparecen como «a completar por el promotor» en las condiciones de arriba.</p>
+        <div id="camposPend"></div>
+      </div>
       <div id="campos"></div>
 
       <h2 style="margin-top:22px">3. Protección de datos</h2>
@@ -337,6 +342,34 @@ function recogerDatos() {
   return d;
 }
 
+/* ---------- Datos del evento que completa el promotor ---------- */
+window.PEND = [];
+function pintarPendientes(lista) {
+  var b = document.getElementById('bloquePend'), c = document.getElementById('camposPend'); c.innerHTML = '';
+  window.PEND = lista || [];
+  b.classList.toggle('oculto', !PEND.length);
+  PEND.forEach(function (x) {
+    var wrap = el('div'), id = 'PEND_' + x.k;
+    wrap.appendChild(el('label', {'for': id}, esc(x.et) + ' <span class="ob">*</span>'));
+    wrap.appendChild(el('input', {id: id, type: x.tipo === 'hora' ? 'time' : 'text', autocomplete: 'off', inputmode: x.tipo === 'numero' ? 'decimal' : 'text'}));
+    wrap.appendChild(el('div', {'class': 'msg-error oculto', id: 'err_' + id}));
+    c.appendChild(wrap);
+  });
+}
+function validarPend() {
+  var primero = null;
+  (window.PEND || []).forEach(function (x) {
+    var e = document.getElementById('PEND_' + x.k), er = document.getElementById('err_PEND_' + x.k), v = e.value.trim(), m = '';
+    e.classList.remove('error'); er.classList.add('oculto');
+    if (!v) m = 'Campo obligatorio.';
+    else if (x.tipo === 'texto' && v.length < 2) m = 'Escribe el dato completo.';
+    else if (x.tipo === 'numero' && !(Number(v.replace(',', '.')) > 0)) m = 'Escribe un número mayor que 0.';
+    if (m) { e.classList.add('error'); er.textContent = m; er.classList.remove('oculto'); if (!primero) primero = e; }
+  });
+  return primero;
+}
+function recogerPend() { var o = {}; (window.PEND || []).forEach(function (x) { o[x.k] = document.getElementById('PEND_' + x.k).value.trim(); }); return o; }
+
 /* ---------- Comunicación con el script ---------- */
 function api(cuerpo) {
   return fetch(API, {method:'POST', body: JSON.stringify(cuerpo)}).then(function (r) { return r.json(); });
@@ -351,6 +384,7 @@ function mostrarEstado(clase, html) {
 function enviar(respuesta) {
   var eg = document.getElementById('errGeneral'); eg.classList.add('oculto');
   var malo = validar();
+  var mp = respuesta === 'confirmar' ? validarPend() : null; malo = mp || malo;
   var priv = document.getElementById('priv').checked;
   document.getElementById('errPriv').classList.toggle('oculto', priv);
   if (respuesta === 'cambio' && !document.getElementById('propuesta').value.trim()) {
@@ -364,7 +398,7 @@ function enviar(respuesta) {
   }
   if (respuesta === 'confirmar' && !confirm('¿Confirmas las condiciones y los datos? Con ellos se preparará el contrato.')) return;
   var bs = document.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
-  api({accion:'responderOferta', id:ID, version:OFERTA.version, respuesta:respuesta, datos:recogerDatos(),
+  api({accion:'responderOferta', id:ID, version:OFERTA.version, respuesta:respuesta, datos:recogerDatos(), completados: respuesta === 'confirmar' ? recogerPend() : {},
        propuesta: document.getElementById('propuesta').value.trim(), aceptaPrivacidad:true})
     .then(function (r) {
       if (!r.ok) throw new Error(r.error);
@@ -407,7 +441,7 @@ if (!ID) {
     var t = document.getElementById('tablaCond');
     (r.condiciones._resumen || []).forEach(function (x) { t.appendChild(el('tr', null, '<td>' + esc(x[0]) + '</td><td><b>' + esc(x[1]).replace(/\n/g, '<br>') + '</b></td>')); });
     if (r.plantilla === 'A1') { document.querySelector('header p').textContent = 'CONDICIONES DE TU ACTUACIÓN · CONFIRMACIÓN'; document.title = 'LA FLAMENCA TV · Condiciones de tu actuación'; }
-    pintarFormulario(r.plantilla);
+    pintarFormulario(r.plantilla); pintarPendientes(r.condiciones.PENDIENTES);
     var dc = r.contraparteEmail; if (dc && document.getElementById('CONTRAPARTE_EMAIL')) document.getElementById('CONTRAPARTE_EMAIL').value = dc;
     document.getElementById('app').classList.remove('oculto');
   }).catch(function (e) {
